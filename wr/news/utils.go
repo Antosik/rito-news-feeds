@@ -22,14 +22,10 @@ type newsParameters struct {
 }
 
 func wrNewsEntryToFeedEntry(entry wr.NewsEntry) internal.FeedEntry {
-	categories := make([]string, 0, len(entry.Categories)+len(entry.Tags))
-	categories = append(categories, entry.Categories...)
-	categories = append(categories, entry.Tags...)
-
 	return internal.FeedEntry{
 		Title:      entry.Title,
 		Summary:    entry.Description,
-		Categories: categories,
+		Categories: internal.Categories(entry.Categories, entry.Tags),
 		Link:       entry.URL,
 		Image:      entry.Image,
 		CreatedAt:  entry.Date,
@@ -69,8 +65,4 @@ func getNewsParameters() ([]newsParameters, error) {
 	}
 
 	return data, nil
-}
-
-func getWrNewsEntryKey(item wr.NewsEntry) string {
-	return item.URL
 }

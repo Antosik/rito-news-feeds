@@ -26,7 +26,7 @@ func tftNewsEntryToFeedEntry(entry tft.NewsEntry) internal.FeedEntry {
 		Title:      entry.Title,
 		Summary:    entry.Description,
 		Authors:    entry.Authors,
-		Categories: entry.Categories,
+		Categories: internal.Categories(entry.Categories, entry.Tags),
 		Link:       entry.URL,
 		Image:      entry.Image,
 		CreatedAt:  entry.Date,
@@ -69,8 +69,4 @@ func getNewsParameters() ([]newsParameters, error) {
 	}
 
 	return data, nil
-}
-
-func getTftNewsEntryKey(item tft.NewsEntry) string {
-	return item.URL
 }

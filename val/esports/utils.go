@@ -24,7 +24,7 @@ func valEsportsEntryToFeedEntry(entry val.EsportsEntry) internal.FeedEntry {
 		Title:      entry.Title,
 		Summary:    entry.Description,
 		Authors:    entry.Authors,
-		Categories: entry.Tags,
+		Categories: internal.Categories(entry.Tags),
 		Link:       entry.URL,
 		Image:      entry.Image,
 		CreatedAt:  entry.Date,
@@ -63,8 +63,4 @@ func getEsportsParameters() ([]esportsParameters, error) {
 	}
 
 	return data, nil
-}
-
-func getValEsportsEntryKey(item val.EsportsEntry) string {
-	return item.URL
 }

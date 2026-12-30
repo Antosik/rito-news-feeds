@@ -25,7 +25,7 @@ func riotGamesNewsEntryToFeedEntry(entry riotgames.NewsEntry) internal.FeedEntry
 	return internal.FeedEntry{
 		Title:      entry.Title,
 		Summary:    entry.Description,
-		Categories: []string{entry.Category},
+		Categories: internal.Categories([]string{entry.Category}),
 		Link:       entry.URL,
 		Image:      entry.Image,
 		CreatedAt:  entry.Date,
@@ -65,8 +65,4 @@ func getNewsParameters() ([]newsParameters, error) {
 	}
 
 	return data, nil
-}
-
-func getRiotGamesNewsEntryKey(item riotgames.NewsEntry) string {
-	return item.URL
 }
