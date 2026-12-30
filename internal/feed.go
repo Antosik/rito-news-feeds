@@ -1,8 +1,23 @@
 package internal
 
 import (
+	"slices"
+	"strings"
 	"time"
 )
+
+func Categories(groups ...[]string) []string {
+	var categories []string
+	for _, group := range groups {
+		for _, value := range group {
+			value = strings.TrimSpace(value)
+			if value != "" && !slices.Contains(categories, value) {
+				categories = append(categories, value)
+			}
+		}
+	}
+	return categories
+}
 
 type FeedEntry struct {
 	Title      string
