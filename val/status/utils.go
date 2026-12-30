@@ -39,7 +39,7 @@ func valStatusEntryToFeedEntry(entry val.StatusEntry) internal.FeedEntry {
 	}
 }
 
-func createValStatusFeed(regionID string, locale statusLocale, entries []val.StatusEntry) internal.Feed {
+func createValStatusFeed(regionID, locale string, titles map[string]string, entries []val.StatusEntry) internal.Feed {
 	feedEntries := make([]internal.FeedEntry, len(entries))
 	for i, entry := range entries {
 		feedEntries[i] = valStatusEntryToFeedEntry(entry)
@@ -50,14 +50,19 @@ func createValStatusFeed(regionID string, locale statusLocale, entries []val.Sta
 		ttl = 15
 	}
 
+	title := titles[locale]
+	if title == "" {
+		title = titles["en_US"]
+	}
+
 	links := internal.FeedLinks{
-		Alternate: fmt.Sprintf("https://status.riotgames.com/val?region=%s&locale=%s", regionID, locale.Locale),
+		Alternate: fmt.Sprintf("https://status.riotgames.com/valorant?region=%s&locale=%s", regionID, locale),
 	}
 
 	return internal.Feed{
-		Title:    locale.Title,
+		Title:    title,
 		Links:    links,
-		Language: strings.ReplaceAll(locale.Locale, "_", "-"),
+		Language: strings.ReplaceAll(locale, "_", "-"),
 		TTL:      uint8(ttl),
 		Items:    feedEntries,
 	}
@@ -72,20 +77,16 @@ func getStatusParameters() ([]statusParameters, error) {
 	return data, nil
 }
 
-func getStatusLocales() (map[string]statusLocale, error) {
+func getStatusLocales() (map[string]string, error) {
 	var data []statusLocale
 	if err := json.Unmarshal(localeFile, &data); err != nil {
-		return nil, fmt.Errorf("can't parse data file: %w", err)
+		return nil, fmt.Errorf("can't parse locales file: %w", err)
 	}
 
-	localeMap := make(map[string]statusLocale, len(data))
+	titles := make(map[string]string, len(data))
 	for _, locale := range data {
-		localeMap[locale.Locale] = locale
+		titles[locale.Locale] = locale.Title
 	}
 
-	return localeMap, nil
-}
-
-func getValStatusEntryKey(item val.StatusEntry) string {
-	return item.URL
+	return titles, nil
 }

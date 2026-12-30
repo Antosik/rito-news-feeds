@@ -1,5 +1,9 @@
 [
     {
+        "locale": "ar_AE",
+        "title": "حالة الخدمة للعبة - League of Legends"
+    },
+    {
         "locale": "cs_CZ",
         "title": "League of Legends - Stav služeb"
     },
@@ -17,6 +21,14 @@
     },
     {
         "locale": "en_GB",
+        "title": "League of Legends - Service Status"
+    },
+    {
+        "locale": "en_PH",
+        "title": "League of Legends - Service Status"
+    },
+    {
+        "locale": "en_SG",
         "title": "League of Legends - Service Status"
     },
     {
@@ -42,6 +54,10 @@
     {
         "locale": "hu_HU",
         "title": "League of Legends - Szolgáltatás állapota"
+    },
+    {
+        "locale": "id_ID",
+        "title": "Status Layanan - League of Legends"
     },
     {
         "locale": "it_IT",
@@ -72,7 +88,23 @@
         "title": "League of Legends - Статус сервера"
     },
     {
+        "locale": "th_TH",
+        "title": "League of Legends - สถานะการให้บริการ"
+    },
+    {
         "locale": "tr_TR",
         "title": "League of Legends - Hizmet Durumu"
+    },
+    {
+        "locale": "vi_VN",
+        "title": "Trạng thái dịch vụ - Liên Minh Huyền Thoại"
+    },
+    {
+        "locale": "zh_MY",
+        "title": "英雄联盟 - 服务状态"
+    },
+    {
+        "locale": "zh_TW",
+        "title": "英雄聯盟 - 服務狀態"
     }
 ]
