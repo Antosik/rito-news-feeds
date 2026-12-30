@@ -1,5 +1,5 @@
-github.com/Antosik/rito-news v0.0.0-20261230162548-253809312dc5 h1:xUUG7kkAQuy4Pq6PshMdSImCtS0TElOymsS49BeU9Fc=
-github.com/Antosik/rito-news v0.0.0-20261230162548-253809312dc5/go.mod h1:fDm6NHixeHPfR/BOP+iHMhophPXEs1jzVq4JqBh0Onk=
+github.com/Antosik/rito-news v0.0.0-20261230215630-dbf7b29e6be9 h1:IqT/FN3LL0EfZTY8UXNw7XHCOdj8h7fxrOFHL10T+ew=
+github.com/Antosik/rito-news v0.0.0-20261230215630-dbf7b29e6be9/go.mod h1:fDm6NHixeHPfR/BOP+iHMhophPXEs1jzVq4JqBh0Onk=
 github.com/PuerkitoBio/goquery v1.14.0 h1:kfHPaR71dOh6TD4SS4g2bjN1MTYx8nUdLzb1xcJbiTU=
 github.com/PuerkitoBio/goquery v1.14.0/go.mod h1:XUxFiysSccNd2XFo0qKyhEzGlshiP21eN+7JgWvXWQc=
 github.com/andybalholm/cascadia v1.3.5 h1:RLjq12WJy58dN6eCIQrz0bAGZkztHWsEPFxP53Y7Ms8=

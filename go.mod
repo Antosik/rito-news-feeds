@@ -5,7 +5,7 @@ go 1.26.0
 toolchain go1.27.5
 
 require (
-	github.com/Antosik/rito-news v0.0.0-20261230162548-253809312dc5
+	github.com/Antosik/rito-news v0.0.0-20261230215630-dbf7b29e6be9
 	github.com/aws/aws-lambda-go v1.55.1
 	github.com/aws/aws-sdk-go-v2 v1.51.4
 	github.com/aws/aws-sdk-go-v2/config v1.34.5
