@@ -20,25 +20,34 @@ func TestFeedFormats(t *testing.T) {
 	}
 	feed := Feed{Title: "News", Language: "tr", Items: []FeedEntry{entry}}
 
-	files, errs := GenerateFeedFiles(feed, "data.rito.news", "riotgames/tr/news")
-	if len(errs) != 0 || len(files) != 3 {
-		t.Fatalf("generated %d formats: %v", len(files), errs)
+	files, err := generateFeedFiles(feed, "data.rito.news", "riotgames/tr/news")
+	if err != nil || len(files) != 3 {
+		t.Fatalf("generated %d formats: %v", len(files), err)
 	}
 
 	var (
 		atom Atom
-		rss  RSS
-		jf   JSONFeed
+		rss  struct {
+			Channel struct {
+				Self AtomLink   `xml:"http://www.w3.org/2005/Atom link"`
+				Item []RSSEntry `xml:"item"`
+			} `xml:"channel"`
+		}
+		jf JSONFeed
 	)
 
 	for _, file := range files {
 		var err error
+		var suffix string
 		switch file.MimeType {
 		case "application/atom+xml":
+			suffix = ".atom"
 			err = xml.Unmarshal(file.Buffer, &atom)
 		case "application/rss+xml":
+			suffix = ".rss"
 			err = xml.Unmarshal(file.Buffer, &rss)
 		case "application/feed+json":
+			suffix = ".jsonfeed"
 			err = json.Unmarshal(file.Buffer, &jf)
 		default:
 			t.Fatalf("unexpected format %q", file.MimeType)
@@ -46,6 +55,14 @@ func TestFeedFormats(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		if file.Name != "riotgames/tr/news"+suffix {
+			t.Errorf("unexpected filename %q for %s", file.Name, file.MimeType)
+		}
+	}
+
+	const base = "https://data.rito.news/riotgames/tr/news"
+	if atom.ID != base+".atom" || rss.Channel.Self.Href != base+".rss" || jf.FeedURL != base+".jsonfeed" {
+		t.Errorf("feed URLs: %q, %q, %q", atom.ID, rss.Channel.Self.Href, jf.FeedURL)
 	}
 
 	if len(atom.Entries) != 1 || len(rss.Channel.Item) != 1 || len(jf.Items) != 1 {
