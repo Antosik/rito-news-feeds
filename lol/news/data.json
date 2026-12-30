@@ -118,5 +118,15 @@
       "locale": "zh-TW",
       "title": "《英雄聯盟》",
       "description": "《英雄聯盟》的最新消息攏底加。"
+    },
+    {
+      "locale": "ar-AE",
+      "title": "آخر الأخبار",
+      "description": "أحدث الأخبار من عالم League of Legends."
+    },
+    {
+      "locale": "id-ID",
+      "title": "Berita Terbaru",
+      "description": "Berita terkini dari dunia League of Legends."
     }
   ]

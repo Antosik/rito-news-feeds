@@ -78,5 +78,9 @@
     {
         "locale": "vi-VN",
         "title": "VALORANT - Tin tức thể thao điện tử"
+    },
+    {
+        "locale": "ar-AE",
+        "title": "VALORANT - أخبار الرياضات الإلكترونية"
     }
 ]
