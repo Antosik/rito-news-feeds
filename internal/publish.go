@@ -18,14 +18,16 @@ type FeedKind int
 const (
 	Articles FeedKind = iota
 	Status
+	Jobs
 )
 
 type rawRecords struct {
-	counts map[string]int
+	counts  map[string]int
+	jobURLs map[string]bool
 }
 
 // Count full entries so edits and duplicate URLs matter, but ordering doesn't.
-func records(data []byte) (rawRecords, error) {
+func records(data []byte, kind FeedKind) (rawRecords, error) {
 	var items []map[string]any
 	if err := json.Unmarshal(data, &items); err != nil {
 		return rawRecords{}, fmt.Errorf("decode raw feed: %w", err)
@@ -35,10 +37,18 @@ func records(data []byte) (rawRecords, error) {
 	}
 
 	result := rawRecords{counts: make(map[string]int, len(items))}
+	if kind == Jobs {
+		result.jobURLs = make(map[string]bool, len(items))
+	}
 
 	for i, item := range items {
-		if err := normalizeRecord(item); err != nil {
+		if err := normalizeRecord(item, kind); err != nil {
 			return rawRecords{}, fmt.Errorf("entry %d: %w", i, err)
+		}
+
+		if kind == Jobs {
+			link, _ := item["url"].(string)
+			result.jobURLs[link] = true
 		}
 
 		record, err := json.Marshal(item)
@@ -51,7 +61,7 @@ func records(data []byte) (rawRecords, error) {
 	return result, nil
 }
 
-func normalizeRecord(item map[string]any) error {
+func normalizeRecord(item map[string]any, kind FeedKind) error {
 	for _, field := range []string{"uid", "url", "title"} {
 		value, _ := item[field].(string)
 		if strings.TrimSpace(value) == "" {
@@ -59,12 +69,14 @@ func normalizeRecord(item map[string]any) error {
 		}
 	}
 
-	value, _ := item["date"].(string)
-	date, err := time.Parse(time.RFC3339Nano, value)
-	if err != nil || date.IsZero() {
-		return fmt.Errorf("invalid date %q", value)
+	if kind != Jobs {
+		value, _ := item["date"].(string)
+		date, err := time.Parse(time.RFC3339Nano, value)
+		if err != nil || date.IsZero() {
+			return fmt.Errorf("invalid date %q", value)
+		}
+		item["date"] = date.UTC()
 	}
-	item["date"] = date.UTC()
 
 	for _, field := range []string{"tags", "authors", "categories"} {
 		if item[field] == nil {
@@ -105,13 +117,13 @@ func Publish[T any](ctx context.Context, pub Publisher, path string, entries []T
 			return nil
 		}
 
-		old, err = records(previous.Buffer)
+		old, err = records(previous.Buffer, kind)
 		if err != nil {
 			return fmt.Errorf("previous %s: %w", raw.Name, err)
 		}
 	}
 
-	current, err := records(raw.Buffer)
+	current, err := records(raw.Buffer, kind)
 	if err != nil {
 		return fmt.Errorf("new %s: %w", raw.Name, err)
 	}
@@ -124,6 +136,12 @@ func Publish[T any](ctx context.Context, pub Publisher, path string, entries []T
 	}
 
 	feed := build()
+	if kind == Jobs {
+		if err := setJobDates(ctx, pub.Store, path, &feed, old.jobURLs, pub.startedAt); err != nil {
+			return err
+		}
+	}
+
 	files, errs := GenerateFeedFiles(feed, pub.Domain, path)
 	if err := errors.Join(errs...); err != nil {
 		return fmt.Errorf("generate %s: %w", path, err)

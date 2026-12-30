@@ -111,12 +111,19 @@ func TestPublishRetriesAfterPartialUpload(t *testing.T) {
 
 func TestPublishProtectsExistingFeeds(t *testing.T) {
 	const old = `[{"uid":"1","url":"https://example.com/1","title":"A","date":"2026-01-01T00:00:00Z"}]`
-	store := &memoryStore{files: map[string]FeedFile{"feed.json": {Buffer: []byte(old)}}}
-	pub := Publisher{Store: store, Force: true}
+	const history = `{"items":[{"id":"https://example.com/1","date_published":"2026-01-01T00:00:00Z"}]}`
 
-	err := publishStories(t, pub, nil, Articles)
-	if err == nil || !strings.Contains(err.Error(), "refusing to empty") || len(store.puts) != 0 {
-		t.Errorf("expected refusal to empty feed, got %v, PUTs %v", err, store.puts)
+	for _, kind := range []FeedKind{Articles, Jobs} {
+		store := &memoryStore{files: map[string]FeedFile{
+			"feed.json":     {Buffer: []byte(old)},
+			"feed.jsonfeed": {Buffer: []byte(history)},
+		}}
+		pub := Publisher{Store: store, Force: true, startedAt: time.Now().UTC()}
+
+		err := publishStories(t, pub, nil, kind)
+		if err == nil || !strings.Contains(err.Error(), "refusing to empty") || len(store.puts) != 0 {
+			t.Errorf("kind %d: expected refusal to empty feed, got %v, PUTs %v", kind, err, store.puts)
+		}
 	}
 }
 

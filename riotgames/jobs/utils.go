@@ -7,7 +7,6 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/Antosik/rito-news-feeds/internal"
 	"github.com/Antosik/rito-news/riotgames"
@@ -22,12 +21,13 @@ type jobsParameters struct {
 }
 
 func riotgamesJobsEntryToFeedEntry(entry riotgames.JobsEntry) internal.FeedEntry {
+	categories := internal.Categories([]string{entry.Craft.Name, entry.Products, entry.Office.Name})
+
 	return internal.FeedEntry{
 		Title:      entry.Title,
-		Categories: []string{entry.Craft.Name, entry.Products, entry.Office.Name},
+		Summary:    strings.Join(categories, " · "),
+		Categories: categories,
 		Link:       entry.URL,
-		CreatedAt:  time.Now(),
-		UpdatedAt:  time.Now(),
 	}
 }
 
@@ -62,8 +62,4 @@ func getJobsParameters() ([]jobsParameters, error) {
 	}
 
 	return data, nil
-}
-
-func getRiotGamesJobsEntryKey(item riotgames.JobsEntry) string {
-	return item.URL
 }
