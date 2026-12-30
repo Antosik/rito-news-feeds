@@ -11,7 +11,7 @@ type FeedFile struct {
 	Buffer   []byte
 }
 
-const filesCount = 3 // atom, rss, jsonfeed, json (will be added lately)
+const filesCount = 3
 
 var feedMimeType = map[string]string{
 	"atom":     "application/atom+xml",
@@ -27,14 +27,14 @@ var feedBufferGenerators = map[string]func(feed Feed) ([]byte, error){
 
 func GenerateFeedFiles(feed Feed, domain string, name string) ([]FeedFile, []error) {
 	var (
-		generatedFiles   = make([]FeedFile, 0, filesCount)
+		generatedFiles   = make([]FeedFile, 0, filesCount+1)
 		generationErrors = make([]error, 0, filesCount)
 		formats          = []string{"atom", "rss", "jsonfeed"}
 	)
 
 	for _, format := range formats {
 		mime := feedMimeType[format]
-		filename := name + "." + format // "%s.%s"
+		filename := name + "." + format
 
 		if domain != "" {
 			feed.Links.Self = fmt.Sprintf("https://%s/%s", domain, filename)
@@ -42,7 +42,7 @@ func GenerateFeedFiles(feed Feed, domain string, name string) ([]FeedFile, []err
 
 		data, err := feedBufferGenerators[format](feed)
 		if err != nil {
-			generationErrors = append(generationErrors, err)
+			generationErrors = append(generationErrors, fmt.Errorf("%s: %w", filename, err))
 		} else {
 			generatedFiles = append(generatedFiles, FeedFile{
 				Name:     filename,
