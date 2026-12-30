@@ -1,38 +1,72 @@
-# https://golangci-lint.run/usage/configuration/#config-file
+version: "2"
+
 run:
   concurrency: 4
-  timeout: 1m
+  timeout: 3m
   modules-download-mode: readonly
   allow-parallel-runners: true
 
-outputs:
-  format: colored-line-number
-
 linters:
-  presets:
-    - bugs
-    - comment
-    - complexity
-    - error
-    - format
-    - import
-    - metalinter
-    - module
-    - performance
-    - style
-    - test
-    - unused
-  disable:
-   - depguard # tbd
-   - exhaustruct # tbd
-   - wrapcheck # tbd
-   - tagliatelle # json case differs from output to output
-   - gochecknoinits # we need init for lambda
-   - gochecknoglobals # we need globals for lambda
+  enable:
+    - bidichk
+    - bodyclose
+    - canonicalheader
+    - containedctx
+    - contextcheck
+    - copyloopvar
+    - dupword
+    - durationcheck
+    - errchkjson
+    - errname
+    - errorlint
+    - exhaustive
+    - exptostd
+    - fatcontext
+    - forcetypeassert
+    - gocheckcompilerdirectives
+    - gochecksumtype
+    - gocognit
+    - gocritic
+    - gomoddirectives
+    - gosec
+    - iface
+    - intrange
+    - loggercheck
+    - makezero
+    - mirror
+    - misspell
+    - nakedret
+    - nilerr
+    - nilnesserr
+    - nilnil
+    - noctx
+    - nolintlint
+    - nosprintfhostport
+    - predeclared
+    - reassign
+    - recvcheck
+    - sloglint
+    - testableexamples
+    - thelper
+    - tparallel
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - usetesting
+    - wastedassign
+    - whitespace
+    - wrapcheck
+  settings:
+    gosec:
+      excludes:
+        - G107
+    wrapcheck:
+      ignore-package-globs:
+        - github.com/Antosik/rito-news-feeds/internal
+  exclusions:
+    presets: [std-error-handling]
 
-linters-settings:
-  gosec:
-    excludes:
-      - G107
-  funlen:
-    lines: 80
+formatters:
+  enable:
+    - gofumpt
+    - goimports
