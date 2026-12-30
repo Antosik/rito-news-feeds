@@ -1,11 +1,11 @@
 module github.com/Antosik/rito-news-feeds
 
-go 1.23
+go 1.26.0
 
-toolchain go1.23.2
+toolchain go1.27.5
 
 require (
-	github.com/Antosik/rito-news v0.0.0-20241107134709-fcecf71538fb
+	github.com/Antosik/rito-news v0.0.0-20261230162548-253809312dc5
 	github.com/aws/aws-lambda-go v1.47.0
 	github.com/aws/aws-sdk-go-v2 v1.32.4
 	github.com/aws/aws-sdk-go-v2/config v1.28.2
@@ -14,8 +14,8 @@ require (
 )
 
 require (
-	github.com/PuerkitoBio/goquery v1.10.0 // indirect
-	github.com/andybalholm/cascadia v1.3.2 // indirect
+	github.com/PuerkitoBio/goquery v1.14.0 // indirect
+	github.com/andybalholm/cascadia v1.3.5 // indirect
 	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.6.6 // indirect
 	github.com/aws/aws-sdk-go-v2/credentials v1.17.43 // indirect
 	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.16.19 // indirect
@@ -32,5 +32,5 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sts v1.32.4 // indirect
 	github.com/aws/smithy-go v1.22.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
-	golang.org/x/net v0.30.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
 )
