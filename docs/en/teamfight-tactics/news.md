@@ -1,9 +1,9 @@
 # Teamfight Tactics News
 
-The service generates files that contains the news from official Teamfight Tactics website (https://teamfighttactics.leagueoflegends.com/en-us/news/).
+Feeds contain news from the [official Teamfight Tactics site](https://teamfighttactics.leagueoflegends.com/en-us/news/).
 
 ## File URL
-The file url should be formed like
+
 ```
 https://data.rito.news/tft/{locale}/news.{extension}
 ```
@@ -32,6 +32,8 @@ https://data.rito.news/tft/{locale}/news.{extension}
 - Tiếng Việt (`vi-vn`)
 - ภาษาไทย (`th-th`)
 - 繁體中文 (`zh-tw`)
+- العربية (`ar-ae`)
+- Bahasa Indonesia (`id-id`)
 
 ### Available extensions
 - RSS (`.rss`)

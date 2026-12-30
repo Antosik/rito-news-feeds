@@ -1,9 +1,9 @@
 # League of Legends News
 
-The service generates files that contains the news from official League of Legends website (https://leagueoflegends.com/en-us/news/).
+Feeds contain news from the [official League of Legends site](https://www.leagueoflegends.com/en-us/news/).
 
 ## File URL
-The files url looks like
+
 ```
 https://data.rito.news/lol/{locale}/news.{extension}
 ```
@@ -33,6 +33,8 @@ https://data.rito.news/lol/{locale}/news.{extension}
 - Tiếng Việt (`vi-vn`)
 - ภาษาไทย (`th-th`)
 - 繁體中文 (`zh-tw`)
+- العربية (`ar-ae`)
+- Bahasa Indonesia (`id-id`)
 
 ### Available extensions
 - RSS (`.rss`)

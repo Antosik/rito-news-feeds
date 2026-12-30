@@ -1,9 +1,9 @@
 # League of Legends Esports news
 
-The service generates files that contains the esports news from official League of Legends esports website (https://lolesports.com/news).
+Feeds contain esports news from [LoL Esports](https://lolesports.com/news).
 
 ## File URL
-The files url looks like
+
 ```
 https://data.rito.news/lol/{locale}/esports.{extension}
 ```
@@ -31,8 +31,9 @@ https://data.rito.news/lol/{locale}/esports.{extension}
 - ภาษาไทย (`th-th`)
 - English (PH) (`en-ph`)
 - English (SG) (`en-sg`)
-- Tiếng việt (`vi-vn`)
-- Indonesian (`id-id`)
+- Tiếng Việt (`vi-vn`)
+- Bahasa Indonesia (`id-id`)
+- العربية (`ar-ae`)
 
 ### Available extensions
 - RSS (`.rss`)

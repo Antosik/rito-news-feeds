@@ -1,9 +1,9 @@
 # VALORANT Server status
 
-The service generates files that contains theserver status message from VALORANT server status page (https://status.riotgames.com/valorant).
+Feeds contain updates from the [VALORANT server status page](https://status.riotgames.com/valorant).
 
 ## File URL
-The file url should be formed like
+
 ```
 https://data.rito.news/val/{locale}/status.{server}.{extension}
 ```
@@ -25,7 +25,7 @@ https://data.rito.news/val/{locale}/status.{server}.{extension}
 - Español (EU) (`es-es`)
 - Español (LATAM) (`es-mx`)
 - Français (`fr-fr`)
-- Indonesian (`id-id`)
+- Bahasa Indonesia (`id-id`)
 - Italiano (`it-it`)
 - 日本語 (`ja-jp`)
 - 한국어 (`ko-kr`)

@@ -1,7 +1,7 @@
 # Guides
 
 ## Getting links
-To get links to Atom/JSONFeed/RSS files and raw data files (.json) follow this guides:
+Find Atom, JSON Feed, RSS, and raw JSON URLs in these guides:
 
 -   League of Legends
     -   [News](league-of-legends/news.md)
@@ -25,5 +25,5 @@ To get links to Atom/JSONFeed/RSS files and raw data files (.json) follow this g
 
 ## Use links
 - Use your favourite Atom/RSS/JSONFeed reader, e.g. [Feedly](https://feedly.com), [NewsBlur](https://www.newsblur.com/), [Inoreader](https://www.inoreader.com/);
-- Integrate with automation services, e.q. [Zapier](https://zapier.com/apps/rss/integrations), [Make](https://www.make.com/en/integrations/rss), [IFTTT](https://ifttt.com/feed);
+- Integrate with automation services, e.g. [Zapier](https://zapier.com/apps/rss/integrations), [Make](https://www.make.com/en/integrations/rss), [IFTTT](https://ifttt.com/feed);
 - Use our API as data source for your applications.

@@ -1,21 +1,20 @@
 # Riot Games Jobs
 
-The service generates files that contains the available jobs from official Riot Games website (https://www.riotgames.com/en/work-with-us).
-
+Feeds contain open positions from the [Riot Games careers site](https://www.riotgames.com/en/work-with-us).
 
 ## File URL
-The files url looks like
+
 ```
 https://data.rito.news/riotgames/{locale}/jobs.{extension}
 ```
 
 ### Available locales
 
-> The jobs weren't translated to the other locales other than English. But use your desired locale - different locales contains different paths to the jobs page.
+> Listings are in English. The locale determines the URLs to the listing pages.
 
 - English (NA) - (`en`)
-- Indonesian - (`id`)
-- Malaysian - (`ms`)
+- Bahasa Indonesia - (`id`)
+- Bahasa Melayu - (`ms`)
 - Português - (`pt-br`)
 - Čeština - (`cs`)
 - Français - (`fr`)
@@ -34,7 +33,7 @@ https://data.rito.news/riotgames/{locale}/jobs.{extension}
 - ภาษาไทย - (`th`)
 - 繁體中文 - (`zh-hant`)
 - Türkçe - (`tr`)
-- Tiếng việt - (`vi`)
+- Tiếng Việt - (`vi`)
 
 ### Available extensions
 - RSS (`.rss`)
@@ -43,5 +42,5 @@ https://data.rito.news/riotgames/{locale}/jobs.{extension}
 - Raw data (`.json`)
 
 ### Examples
-- RSS for news in english locale - https://data.rito.news/riotgames/en/news.rss
-- Raw news data in korean - https://data.rito.news/riotgames/ko/news.json
+- RSS for job listings with English links - https://data.rito.news/riotgames/en/jobs.rss
+- Raw job listings with Korean links - https://data.rito.news/riotgames/ko/jobs.json

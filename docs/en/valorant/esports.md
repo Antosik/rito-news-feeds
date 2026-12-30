@@ -1,9 +1,9 @@
 # VALORANT Esports news
 
-The service generates files that contains the esports news from official VALORANT esports website (https://valorantesports.com/news).
+Feeds contain esports news from [VALORANT Esports](https://valorantesports.com/news).
 
 ## File URL
-The file url should be formed like
+
 ```
 https://data.rito.news/val/{locale}/esports.{extension}
 ```
@@ -27,8 +27,9 @@ https://data.rito.news/val/{locale}/esports.{extension}
 - ภาษาไทย (`th-th`)
 - English (Philippines) (`en-ph`)
 - English (Singapore) (`en-sg`)
-- Indonesian (`id-id`)
-- Tiếng việt (`vi-vn`)
+- Bahasa Indonesia (`id-id`)
+- Tiếng Việt (`vi-vn`)
+- العربية (`ar-ae`)
 
 ### Available extensions
 - RSS (`.rss`)
