@@ -4,8 +4,6 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"os"
-	"strconv"
 	"strings"
 
 	"github.com/Antosik/rito-news-feeds/internal"
@@ -37,11 +35,6 @@ func createRiotGamesJobsFeed(parameters jobsParameters, entries []riotgames.Jobs
 		feedEntries[i] = riotgamesJobsEntryToFeedEntry(entry)
 	}
 
-	ttl, err := strconv.ParseUint(os.Getenv("TTL"), 10, 8)
-	if err != nil {
-		ttl = 15
-	}
-
 	links := internal.FeedLinks{
 		Alternate: "https://riotgames.com/" + strings.ToLower(parameters.Locale),
 	}
@@ -50,7 +43,7 @@ func createRiotGamesJobsFeed(parameters jobsParameters, entries []riotgames.Jobs
 		Title:    parameters.Title,
 		Links:    links,
 		Language: parameters.Locale,
-		TTL:      uint8(ttl),
+		TTL:      internal.TTLFromEnv(),
 		Items:    feedEntries,
 	}
 }

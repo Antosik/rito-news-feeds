@@ -4,8 +4,6 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"os"
-	"strconv"
 	"strings"
 
 	"github.com/Antosik/rito-news-feeds/internal"
@@ -40,11 +38,6 @@ func createLorNewsFeed(parameters newsParameters, entries []lor.NewsEntry) inter
 		feedEntries[i] = lorNewsEntryToFeedEntry(entry)
 	}
 
-	ttl, err := strconv.ParseUint(os.Getenv("TTL"), 10, 8)
-	if err != nil {
-		ttl = 15
-	}
-
 	links := internal.FeedLinks{
 		Alternate: fmt.Sprintf("https://playruneterra.com/%s/news/", strings.ToLower(parameters.Locale)),
 	}
@@ -54,7 +47,7 @@ func createLorNewsFeed(parameters newsParameters, entries []lor.NewsEntry) inter
 		Description: parameters.Description,
 		Links:       links,
 		Language:    parameters.Locale,
-		TTL:         uint8(ttl),
+		TTL:         internal.TTLFromEnv(),
 		Items:       feedEntries,
 	}
 }

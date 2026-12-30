@@ -4,8 +4,6 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"os"
-	"strconv"
 
 	"github.com/Antosik/rito-news-feeds/internal"
 	"github.com/Antosik/rito-news/val"
@@ -38,11 +36,6 @@ func createValEsportsFeed(parameters esportsParameters, entries []val.EsportsEnt
 		feedEntries[i] = valEsportsEntryToFeedEntry(entry)
 	}
 
-	ttl, err := strconv.ParseUint(os.Getenv("TTL"), 10, 8)
-	if err != nil {
-		ttl = 15
-	}
-
 	links := internal.FeedLinks{
 		Alternate: "https://valorantesports.com/news",
 	}
@@ -51,7 +44,7 @@ func createValEsportsFeed(parameters esportsParameters, entries []val.EsportsEnt
 		Title:    parameters.Title,
 		Links:    links,
 		Language: parameters.Locale,
-		TTL:      uint8(ttl),
+		TTL:      internal.TTLFromEnv(),
 		Items:    feedEntries,
 	}
 }

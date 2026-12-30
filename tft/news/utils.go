@@ -4,8 +4,6 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"os"
-	"strconv"
 	"strings"
 
 	"github.com/Antosik/rito-news-feeds/internal"
@@ -40,11 +38,6 @@ func createTftNewsFeed(parameters newsParameters, entries []tft.NewsEntry) inter
 		feedEntries[i] = tftNewsEntryToFeedEntry(entry)
 	}
 
-	ttl, err := strconv.ParseUint(os.Getenv("TTL"), 10, 8)
-	if err != nil {
-		ttl = 15
-	}
-
 	links := internal.FeedLinks{
 		Alternate: fmt.Sprintf(
 			"https://teamfighttactics.leagueoflegends.com/%s/news/",
@@ -57,7 +50,7 @@ func createTftNewsFeed(parameters newsParameters, entries []tft.NewsEntry) inter
 		Description: parameters.Description,
 		Links:       links,
 		Language:    parameters.Locale,
-		TTL:         uint8(ttl),
+		TTL:         internal.TTLFromEnv(),
 		Items:       feedEntries,
 	}
 }

@@ -1,7 +1,9 @@
 package internal
 
 import (
+	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -54,6 +56,15 @@ type Feed struct {
 	Language    string
 	TTL         uint8
 	Items       []FeedEntry
+}
+
+func TTLFromEnv() uint8 {
+	ttl, err := strconv.ParseUint(os.Getenv("TTL"), 10, 8)
+	if err != nil {
+		return 15
+	}
+
+	return uint8(ttl)
 }
 
 func (feed *Feed) Atom() Atom {

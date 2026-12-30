@@ -4,8 +4,6 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"os"
-	"strconv"
 	"strings"
 
 	"github.com/Antosik/rito-news-feeds/internal"
@@ -46,11 +44,6 @@ func createLolStatusFeed(regionID, locale string, titles map[string]string, entr
 		feedEntries[i] = lolStatusEntryToFeedEntry(entry)
 	}
 
-	ttl, err := strconv.ParseUint(os.Getenv("TTL"), 10, 8)
-	if err != nil {
-		ttl = 15
-	}
-
 	title := titles[locale]
 	if title == "" {
 		title = titles["en_US"]
@@ -64,7 +57,7 @@ func createLolStatusFeed(regionID, locale string, titles map[string]string, entr
 		Title:    title,
 		Links:    links,
 		Language: strings.ReplaceAll(locale, "_", "-"),
-		TTL:      uint8(ttl),
+		TTL:      internal.TTLFromEnv(),
 		Items:    feedEntries,
 	}
 }
