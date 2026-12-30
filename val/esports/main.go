@@ -23,7 +23,7 @@ func handler(ctx context.Context, event internal.Event) error {
 }
 
 func process(ctx context.Context, pub internal.Publisher, param esportsParameters) error {
-	client := val.EsportsClient{Locale: strings.ToLower(param.Locale)}
+	client := val.EsportsClient{Locale: strings.ToLower(param.Locale), HTTPClient: pub.Riot}
 	entries, err := client.GetItems(articlesCount)
 	if err != nil {
 		return fmt.Errorf("val esports %s: can't get items: %w", param.Locale, err)

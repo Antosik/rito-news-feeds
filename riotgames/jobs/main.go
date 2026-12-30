@@ -21,7 +21,7 @@ func handler(ctx context.Context, event internal.Event) error {
 }
 
 func process(ctx context.Context, pub internal.Publisher, param jobsParameters) error {
-	client := riotgames.JobsClient{Locale: strings.ToLower(param.Locale)}
+	client := riotgames.JobsClient{Locale: strings.ToLower(param.Locale), HTTPClient: pub.Riot}
 	entries, err := client.GetItems()
 	if err != nil {
 		return fmt.Errorf("riotgames jobs %s: can't get items: %w", param.Locale, err)

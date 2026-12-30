@@ -38,7 +38,7 @@ func process(
 	selected []string,
 	titles map[string]string,
 ) error {
-	client := lor.StatusClient{Region: param.ID}
+	client := lor.StatusClient{Region: param.ID, HTTPClient: pub.Riot}
 	items, err := client.GetItemsForLocales(selected)
 	if err != nil {
 		return fmt.Errorf("lor status %s: %w", param.ID, err)

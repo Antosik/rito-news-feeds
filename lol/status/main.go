@@ -23,7 +23,7 @@ func handler(ctx context.Context, event internal.Event) error {
 	return internal.Run(ctx, event, params, func(param statusParameters) []string {
 		return param.Locales
 	}, func(ctx context.Context, pub internal.Publisher, param statusParameters, selected []string) error {
-		client := lol.StatusClient{Region: param.ID}
+		client := lol.StatusClient{Region: param.ID, HTTPClient: pub.Riot}
 
 		return process(ctx, pub, param, selected, titles, client.GetItemsForLocales)
 	})

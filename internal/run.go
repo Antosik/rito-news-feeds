@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"sync"
 	"time"
@@ -76,6 +77,7 @@ type Publisher struct {
 	Store  Store
 	Domain string
 	Force  bool
+	Riot   *http.Client
 
 	startedAt time.Time
 }
@@ -151,6 +153,7 @@ func Run[P any](ctx context.Context, event Event, params []P, locales func(P) []
 		Store:     store,
 		Domain:    domain,
 		Force:     event.Force,
+		Riot:      riotClient(ctx),
 		startedAt: time.Now().UTC(),
 	}
 

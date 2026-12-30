@@ -23,7 +23,7 @@ func handler(ctx context.Context, event internal.Event) error {
 }
 
 func process(ctx context.Context, pub internal.Publisher, param newsParameters) error {
-	client := riotgames.NewsClient{Locale: strings.ToLower(param.Locale)}
+	client := riotgames.NewsClient{Locale: strings.ToLower(param.Locale), HTTPClient: pub.Riot}
 	entries, err := client.GetItems(articlesCount)
 	if err != nil {
 		return fmt.Errorf("riotgames news %s: can't get items: %w", param.Locale, err)
