@@ -142,7 +142,7 @@ func Publish[T any](ctx context.Context, pub Publisher, path string, entries []T
 		}
 	}
 
-	files, err := generateFeedFiles(feed, pub.Domain, path)
+	files, err := generateFeedFiles(feed, pub.Domain, path, kind.formats())
 	if err != nil {
 		return fmt.Errorf("generate %s: %w", path, err)
 	}

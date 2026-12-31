@@ -30,7 +30,7 @@ func setJobDates(ctx context.Context, store Store, path string, feed *Feed, prev
 		}
 	}
 
-	// JSON Feed may already contain new jobs if the previous raw upload failed.
+	// JSON Feed may already contain new jobs if a later upload failed.
 	// Reuse those dates and never invent a date for a job present in raw JSON.
 	for i := range feed.Items {
 		entry := &feed.Items[i]

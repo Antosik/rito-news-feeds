@@ -12,7 +12,7 @@ The generator uploads Atom, RSS, and JSON Feed before raw JSON. Each S3 object i
 
 ## Restore Riot Games Jobs history
 
-Jobs keep their publication dates in the previous `.jsonfeed` for each locale. If the JSON Feed upload succeeds but the raw JSON upload fails, a job removed from the JSON Feed may reappear on the next run while still present in the old raw JSON. An existing job with no recoverable publication date blocks that feed, even in force mode.
+Jobs upload `.jsonfeed` first so retries can reuse the dates shown in Atom and RSS. If a later upload fails, a job removed from the JSON Feed may reappear on the next run while still present in the old raw JSON. An existing job with no recoverable publication date blocks that feed, even in force mode.
 
 1. Find the affected locale and job URL in the invocation error. Locate the corresponding `riotgames/{locale}/jobs.jsonfeed` in the stage bucket.
 2. Recover the affected items from a saved JSON Feed for that locale. Restore the missing items in the current `items` array, preserving their job URL as `id` and their original RFC 3339 `date_published`. If `url` is present, it must match `id`. Keep the dates of other existing jobs intact.

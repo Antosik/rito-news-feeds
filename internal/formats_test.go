@@ -20,7 +20,7 @@ func TestFeedFormats(t *testing.T) {
 	}
 	feed := Feed{Title: "News", Language: "tr", Items: []FeedEntry{entry}}
 
-	files, err := generateFeedFiles(feed, "data.rito.news", "riotgames/tr/news")
+	files, err := generateFeedFiles(feed, "data.rito.news", "riotgames/tr/news", Articles.formats())
 	if err != nil || len(files) != 3 {
 		t.Fatalf("generated %d formats: %v", len(files), err)
 	}

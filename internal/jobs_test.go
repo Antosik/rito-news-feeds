@@ -3,6 +3,7 @@ package internal
 import (
 	"context"
 	"encoding/json"
+	"encoding/xml"
 	"errors"
 	"slices"
 	"testing"
@@ -15,51 +16,70 @@ func TestPublishJobDates(t *testing.T) {
 	jobs := []story{first, first, second}
 
 	const history = `{"items":[{"id":"https://example.com/j/Original","date_published":"2025-01-02T03:04:05Z"}]}`
-	store := &memoryStore{
-		files: map[string]FeedFile{"feed.jsonfeed": {Buffer: []byte(history)}},
-		fail:  "feed.json",
-	}
-	pub := Publisher{Store: store, startedAt: time.Date(2026, 12, 30, 12, 0, 0, 0, time.UTC)}
+	original := time.Date(2025, 1, 2, 3, 4, 5, 0, time.UTC)
+	start := time.Date(2026, 12, 30, 12, 0, 0, 0, time.UTC)
+	order := []string{"feed.jsonfeed", "feed.atom", "feed.rss", "feed.json"}
 
-	type jobDate struct {
-		ID        string `json:"id"`
-		Published string `json:"date_published"`
+	for i, key := range order {
+		t.Run(key, func(t *testing.T) {
+			store := &memoryStore{
+				files: map[string]FeedFile{"feed.jsonfeed": {Buffer: []byte(history)}},
+				fail:  key,
+			}
+			pub := Publisher{Store: store, startedAt: start}
+
+			err := publishStories(t, pub, jobs, Jobs)
+			if !errors.Is(err, context.DeadlineExceeded) || !slices.Equal(store.puts, order[:i+1]) {
+				t.Errorf("failure at %s: %v, PUTs %v", key, err, store.puts)
+			}
+
+			store.fail = ""
+			pub.startedAt = start.Add(time.Hour)
+			published := start
+			if key == "feed.jsonfeed" {
+				// No reader saw the new job until the retry.
+				published = pub.startedAt
+			}
+
+			for _, force := range []bool{false, true} {
+				pub.Force = force
+				store.puts = nil
+				err := publishStories(t, pub, jobs, Jobs)
+				if err != nil || !slices.Equal(store.puts, order) {
+					t.Errorf("republish with force=%t: %v, PUTs %v", force, err, store.puts)
+				}
+				checkJobDates(t, store.files, jobs, []time.Time{original, original, published})
+				pub.startedAt = pub.startedAt.Add(time.Hour)
+			}
+		})
 	}
-	want := []jobDate{
-		{first.URL, "2025-01-02T03:04:05Z"},
-		{first.URL, "2025-01-02T03:04:05Z"},
-		{second.URL, "2026-12-30T12:00:00Z"},
+}
+
+func checkJobDates(t *testing.T, files map[string]FeedFile, jobs []story, dates []time.Time) {
+	t.Helper()
+
+	var feed JSONFeed
+	var atom Atom
+	var rss RSS
+	if err := json.Unmarshal(files["feed.jsonfeed"].Buffer, &feed); err != nil {
+		t.Fatal(err)
+	}
+	if err := xml.Unmarshal(files["feed.atom"].Buffer, &atom); err != nil {
+		t.Fatal(err)
+	}
+	if err := xml.Unmarshal(files["feed.rss"].Buffer, &rss); err != nil {
+		t.Fatal(err)
+	}
+	if len(feed.Items) != len(jobs) || len(atom.Entries) != len(jobs) || len(rss.Channel.Item) != len(jobs) {
+		t.Fatal("expected all jobs in each format")
 	}
 
-	checkDates := func() {
-		t.Helper()
-
-		var feed struct {
-			Items []jobDate `json:"items"`
+	for i, want := range dates {
+		j, a, r := feed.Items[i], atom.Entries[i], rss.Channel.Item[i]
+		if j.ID != jobs[i].URL || j.Published != want.Format(time.RFC3339) ||
+			a.Published != j.Published || r.Published != want.Format(time.RFC1123Z) {
+			t.Errorf("job %q: JSON Feed %s, Atom %s, RSS %s; want %s", j.ID, j.Published, a.Published, r.Published, want)
 		}
-		if err := json.Unmarshal(store.files["feed.jsonfeed"].Buffer, &feed); err != nil {
-			t.Fatalf("decode published JSON Feed: %v", err)
-		}
-		if !slices.Equal(feed.Items, want) {
-			t.Fatalf("published jobs: %v; want %v", feed.Items, want)
-		}
-	}
-
-	if err := publishStories(t, pub, jobs, Jobs); !errors.Is(err, context.DeadlineExceeded) {
-		t.Fatalf("expected partial publication: %v", err)
-	}
-	checkDates()
-
-	store.fail = ""
-	pub.startedAt = pub.startedAt.Add(time.Hour)
-	for _, force := range []bool{false, true} {
-		pub.Force = force
-		store.puts = nil
-		err := publishStories(t, pub, jobs, Jobs)
-		if err != nil || !slices.Equal(store.puts, uploadOrder) {
-			t.Fatalf("republish with force=%t: %v, PUTs %v", force, err, store.puts)
-		}
-		checkDates()
 	}
 }
 
