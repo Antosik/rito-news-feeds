@@ -1,22 +1,37 @@
-include ${STAGE}.env
+require = $(if $(strip $($(1))),,$(error $(1) is required for $(MAKECMDGOALS)))
 
-#region SAM
+# Deployment settings
+ifneq ($(filter deploy-init deploy remove cdn-create cdn-update,$(MAKECMDGOALS)),)
+$(call require,STAGE)
+include $(STAGE).env
+else ifneq ($(filter build local,$(or $(MAKECMDGOALS),build)),)
+ifneq ($(strip $(STAGE)),)
+-include $(STAGE).env
+endif
+endif
+
+ifneq ($(filter deploy-init deploy,$(MAKECMDGOALS)),)
+$(call require,DOMAIN_NAME)
+$(call require,BUCKET_NAME)
+$(call require,DISTRIBUTION_ID)
+endif
+
+# Override TTL only for local use: it also sets the EventBridge schedule.
+local_ttl = $(if $(filter build local,$@),$(strip $(TTL)))
+sam_parameters = $(strip \
+	$(if $(strip $(DOMAIN_NAME)),"DomainName=$(DOMAIN_NAME)") \
+	$(if $(strip $(BUCKET_NAME)),"BucketName=$(BUCKET_NAME)") \
+	$(if $(strip $(DISTRIBUTION_ID)),"DistributionId=$(DISTRIBUTION_ID)") \
+	$(if $(strip $(STAGE)),"Stage=$(STAGE)") \
+	$(if $(local_ttl),"TTL=$(local_ttl)"))
+sam_parameter_overrides = $(if $(sam_parameters),--parameter-overrides $(sam_parameters))
+
+# SAM
 build:
-	sam build \
-		--template ./templates/sam.template.yaml \
-		--parameter-overrides \
-			ParameterKey=DomainName,ParameterValue=${DOMAIN_NAME} \
-			ParameterKey=BucketName,ParameterValue=${BUCKET_NAME} \
-			ParameterKey=DistributionId,ParameterValue=${DISTRIBUTION_ID} \
-			ParameterKey=Stage,ParameterValue=${STAGE}
+	sam build --template ./templates/sam.template.yaml $(sam_parameter_overrides)
 
 local:
-	sam local invoke "${FUNCTION}" \
-		--parameter-overrides \
-			ParameterKey=DomainName,ParameterValue=${DOMAIN_NAME} \
-			ParameterKey=BucketName,ParameterValue=${BUCKET_NAME} \
-			ParameterKey=DistributionId,ParameterValue=${DISTRIBUTION_ID} \
-			ParameterKey=Stage,ParameterValue=${STAGE}
+	sam local invoke "${FUNCTION}" $(sam_parameter_overrides)
 
 validate:
 	sam validate \
@@ -27,11 +42,7 @@ deploy-init:
 	sam deploy \
 		--stack-name rito-news-feeds-${STAGE} \
 		--config-env ${STAGE} \
-		--parameter-overrides \
-			ParameterKey=DomainName,ParameterValue=${DOMAIN_NAME} \
-			ParameterKey=BucketName,ParameterValue=${BUCKET_NAME} \
-			ParameterKey=DistributionId,ParameterValue=${DISTRIBUTION_ID} \
-			ParameterKey=Stage,ParameterValue=${STAGE} \
+		$(sam_parameter_overrides) \
 		--capabilities CAPABILITY_NAMED_IAM \
 		--guided
 
@@ -40,20 +51,15 @@ deploy:
 		--stack-name rito-news-feeds-${STAGE} \
 		--config-file ./samconfig.toml \
 		--config-env ${STAGE} \
-		--parameter-overrides \
-			ParameterKey=DomainName,ParameterValue=${DOMAIN_NAME} \
-			ParameterKey=BucketName,ParameterValue=${BUCKET_NAME} \
-			ParameterKey=DistributionId,ParameterValue=${DISTRIBUTION_ID} \
-			ParameterKey=Stage,ParameterValue=${STAGE}
+		$(sam_parameter_overrides)
 
 remove:
 	sam delete \
 		--stack-name rito-news-feeds-${STAGE} \
 		--config-file ./templates/samconfig.toml \
 		--config-env ${STAGE}
-#endregion SAM
 
-#region CDN
+# CDN
 cdn-create:
 	aws cloudformation create-stack \
 		--stack-name rito-news-cdn-stack-${STAGE} \
@@ -73,70 +79,56 @@ cdn-update:
 		--capabilities CAPABILITY_NAMED_IAM \
 		--parameters \
 			ParameterKey=DomainName,ParameterValue=${DOMAIN_NAME} \
-		 	ParameterKey=BucketName,ParameterValue=${BUCKET_NAME} \
-			ParameterKey=Stage,ParameterValue=${STAGE} 
-#endregion CDN
+			ParameterKey=BucketName,ParameterValue=${BUCKET_NAME} \
+			ParameterKey=Stage,ParameterValue=${STAGE}
 
-#region Build: League of Legends
+# Lambda builds (also called directly by SAM)
+define build_lambda
+$(call require,ARTIFACTS_DIR)
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -tags lambda.norpc -o "$(ARTIFACTS_DIR)/bootstrap" $(1)
+endef
+
+# League of Legends
 build-LeagueOfLegendsStatusChecker:
-	GOARCH=arm64 GOOS=linux go build -trimpath -o ./lolstatus lol/status/main.go lol/status/utils.go
-	mv ./lolstatus $(ARTIFACTS_DIR)/bootstrap
+	$(call build_lambda,./lol/status)
 
 build-LeagueOfLegendsNewsChecker:
-	GOARCH=arm64 GOOS=linux go build -trimpath -o ./lolnews lol/news/main.go lol/news/utils.go
-	mv ./lolnews $(ARTIFACTS_DIR)/bootstrap
+	$(call build_lambda,./lol/news)
 
 build-LeagueOfLegendsEsportsChecker:
-	GOARCH=arm64 GOOS=linux go build -trimpath -o ./lolesports lol/esports/main.go lol/esports/utils.go
-	mv ./lolesports $(ARTIFACTS_DIR)/bootstrap
-#endregion Build: League of Legends
+	$(call build_lambda,./lol/esports)
 
-#region Build: VALORANT
+# VALORANT
 build-VALORANTStatusChecker:
-	GOARCH=arm64 GOOS=linux go build -trimpath -o ./valstatus val/status/main.go val/status/utils.go
-	mv ./valstatus $(ARTIFACTS_DIR)/bootstrap
+	$(call build_lambda,./val/status)
 
 build-VALORANTNewsChecker:
-	GOARCH=arm64 GOOS=linux go build -trimpath -o ./valnews val/news/main.go val/news/utils.go
-	mv ./valnews $(ARTIFACTS_DIR)/bootstrap
+	$(call build_lambda,./val/news)
 
 build-VALORANTEsportsChecker:
-	GOARCH=arm64 GOOS=linux go build -trimpath -o ./valesports val/esports/main.go val/esports/utils.go
-	mv ./valesports $(ARTIFACTS_DIR)/bootstrap
-#endregion Build: VALORANT
+	$(call build_lambda,./val/esports)
 
-#region Build: Legends of Runeterra
+# Legends of Runeterra
 build-LegendsOfRuneterraStatusChecker:
-	GOARCH=arm64 GOOS=linux go build -trimpath -o ./lorstatus lor/status/main.go lor/status/utils.go
-	mv ./lorstatus $(ARTIFACTS_DIR)/bootstrap
+	$(call build_lambda,./lor/status)
 
 build-LegendsOfRuneterraNewsChecker:
-	GOARCH=arm64 GOOS=linux go build -trimpath -o ./lornews lor/news/main.go lor/news/utils.go
-	mv ./lornews $(ARTIFACTS_DIR)/bootstrap
-#endregion Build: Legends of Runeterra
+	$(call build_lambda,./lor/news)
 
-#region Build: Teamfight Tactics
+# Teamfight Tactics
 build-TeamfightTacticsNewsChecker:
-	GOARCH=arm64 GOOS=linux go build -trimpath -o ./tftnews tft/news/main.go tft/news/utils.go
-	mv ./tftnews $(ARTIFACTS_DIR)/bootstrap
-#endregion Build: Teamfight Tactics
+	$(call build_lambda,./tft/news)
 
-#region Build: WildRift
+# Wild Rift
 build-WildRiftStatusChecker:
-	GOARCH=arm64 GOOS=linux go build -trimpath -o ./wrstatus wr/status/main.go wr/status/utils.go
-	mv ./wrstatus $(ARTIFACTS_DIR)/bootstrap
+	$(call build_lambda,./wr/status)
 
 build-WildRiftNewsChecker:
-	GOARCH=arm64 GOOS=linux go build -trimpath -o ./wrnews wr/news/main.go wr/news/utils.go
-	mv ./wrnews $(ARTIFACTS_DIR)/bootstrap
-#endregion Build: WildRift
+	$(call build_lambda,./wr/news)
 
-#endregion Build: RiotGames
+# Riot Games
 build-RiotGamesNewsChecker:
-	GOARCH=arm64 GOOS=linux go build -trimpath -o ./riotgamesnews riotgames/news/main.go riotgames/news/utils.go
-	mv ./riotgamesnews $(ARTIFACTS_DIR)/bootstrap
+	$(call build_lambda,./riotgames/news)
 
 build-RiotGamesJobsChecker:
-	GOARCH=arm64 GOOS=linux go build -trimpath -o ./riotgamesjobs riotgames/jobs/main.go riotgames/jobs/utils.go
-	mv ./riotgamesjobs $(ARTIFACTS_DIR)/bootstrap
-#endregion Build: RiotGames
+	$(call build_lambda,./riotgames/jobs)

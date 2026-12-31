@@ -1,9 +1,9 @@
 # Wild Rift Server status
 
-The service generates files that contains theserver status message from Wild Rift server status page (https://status.riotgames.com/wildrift).
+Feeds contain updates from the [Wild Rift server status page](https://status.riotgames.com/wildrift).
 
 ## File URL
-The file url should be formed like
+
 ```
 https://data.rito.news/wr/{locale}/status.{server}.{extension}
 ```
@@ -26,7 +26,7 @@ https://data.rito.news/wr/{locale}/status.{server}.{extension}
 - Español (LATAM) (`es-mx`)
 - Español (EU) (`es-es`)
 - Français (`fr-fr`)
-- Indonesian (`id-id`)
+- Bahasa Indonesia (`id-id`)
 - Italiano (`it-it`)
 - 日本語 (`ja-jp`)
 - 한국어 (`ko-kr`)

@@ -1,38 +1,43 @@
 [
     {
         "id": "br1",
-        "region":"br",
-        "locales": ["pt_BR"]
+        "region": "br",
+        "locales": ["pt_BR", "en_US"]
     },
     {
         "id": "eun1",
         "region": "eune",
-        "locales": ["en_GB", "cs_CZ", "el_GR", "hu_HU", "pl_PL", "ro_RO"]
+        "locales": ["en_GB", "cs_CZ", "el_GR", "hu_HU", "pl_PL", "ro_RO", "en_US"]
     },
     {
         "id": "euw1",
         "region": "euw",
-        "locales": ["en_GB", "de_DE", "es_ES", "fr_FR", "it_IT"]
+        "locales": ["en_GB", "de_DE", "es_ES", "fr_FR", "it_IT", "en_US"]
     },
     {
         "id": "jp1",
         "region": "jp",
-        "locales": ["ja_JP"]
+        "locales": ["ja_JP", "en_US"]
     },
     {
         "id": "kr1",
         "region": "kr",
-        "locales": ["ko_KR"]
+        "locales": ["ko_KR", "en_US"]
     },
     {
         "id": "la1",
         "region": "lan",
-        "locales": ["es_MX"]
+        "locales": ["es_MX", "en_US"]
     },
     {
         "id": "la2",
         "region": "las",
-        "locales": ["es_AR"]
+        "locales": ["es_AR", "en_US"]
+    },
+    {
+        "id": "me1",
+        "region": "me",
+        "locales": ["en_US", "ar_AE"]
     },
     {
         "id": "na1",
@@ -42,7 +47,7 @@
     {
         "id": "oc1",
         "region": "oce",
-        "locales": ["en_AU"]
+        "locales": ["en_AU", "en_US"]
     },
     {
         "id": "pbe",
@@ -52,36 +57,36 @@
     {
         "id": "ph2",
         "region": "ph",
-        "locales": ["en_PH"]
+        "locales": ["en_PH", "en_US"]
     },
     {
         "id": "ru1",
         "region": "ru",
-        "locales": ["ru_RU"]
+        "locales": ["ru_RU", "en_US"]
     },
     {
         "id": "sg2",
         "region": "sg",
-        "locales": ["en_SG", "zh_MY"]
+        "locales": ["en_SG", "zh_MY", "en_US", "id_ID", "th_TH"]
     },
     {
         "id": "th2",
         "region": "th",
-        "locales": ["th_TH"]
+        "locales": ["th_TH", "en_US"]
     },
     {
         "id": "tr1",
         "region": "tr",
-        "locales": ["tr_TR"]
+        "locales": ["tr_TR", "en_US"]
     },
     {
         "id": "tw2",
         "region": "tw",
-        "locales": ["zh_TW"]
+        "locales": ["zh_TW", "en_US"]
     },
     {
         "id": "vn2",
         "region": "vn",
-        "locales": ["vi_VN"]
+        "locales": ["vi_VN", "en_US"]
     }
   ]

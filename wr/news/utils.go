@@ -4,8 +4,6 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"os"
-	"strconv"
 	"strings"
 
 	"github.com/Antosik/rito-news-feeds/internal"
@@ -22,14 +20,10 @@ type newsParameters struct {
 }
 
 func wrNewsEntryToFeedEntry(entry wr.NewsEntry) internal.FeedEntry {
-	categories := make([]string, 0, len(entry.Categories)+len(entry.Tags))
-	categories = append(categories, entry.Categories...)
-	categories = append(categories, entry.Tags...)
-
 	return internal.FeedEntry{
 		Title:      entry.Title,
 		Summary:    entry.Description,
-		Categories: categories,
+		Categories: internal.Categories(entry.Categories, entry.Tags),
 		Link:       entry.URL,
 		Image:      entry.Image,
 		CreatedAt:  entry.Date,
@@ -43,11 +37,6 @@ func createWrNewsFeed(parameters newsParameters, entries []wr.NewsEntry) interna
 		feedEntries[i] = wrNewsEntryToFeedEntry(entry)
 	}
 
-	ttl, err := strconv.ParseUint(os.Getenv("TTL"), 10, 8)
-	if err != nil {
-		ttl = 15
-	}
-
 	links := internal.FeedLinks{
 		Alternate: fmt.Sprintf("https://wildrift.leagueoflegends.com/%s/news/", strings.ToLower(parameters.Locale)),
 	}
@@ -57,7 +46,7 @@ func createWrNewsFeed(parameters newsParameters, entries []wr.NewsEntry) interna
 		Description: parameters.Description,
 		Links:       links,
 		Language:    parameters.Locale,
-		TTL:         uint8(ttl),
+		TTL:         internal.TTLFromEnv(),
 		Items:       feedEntries,
 	}
 }
@@ -69,8 +58,4 @@ func getNewsParameters() ([]newsParameters, error) {
 	}
 
 	return data, nil
-}
-
-func getWrNewsEntryKey(item wr.NewsEntry) string {
-	return item.URL
 }

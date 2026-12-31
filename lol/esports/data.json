@@ -66,5 +66,37 @@
     {
         "locale": "en-SG",
         "title": "League of Legends - Esports News"
+    },
+    {
+        "locale": "en-AU",
+        "title": "League of Legends - Esports News"
+    },
+    {
+        "locale": "ar-AE",
+        "title": "League of Legends - أخبار الرياضات الإلكترونية"
+    },
+    {
+        "locale": "id-ID",
+        "title": "League of Legends - Berita Esports"
+    },
+    {
+        "locale": "vi-VN",
+        "title": "Liên Minh Huyền Thoại - Tin tức thể thao điện tử"
+    },
+    {
+        "locale": "cs-CZ",
+        "title": "League of Legends - Esportové novinky"
+    },
+    {
+        "locale": "el-GR",
+        "title": "League of Legends - Νέα για τα esports"
+    },
+    {
+        "locale": "hu-HU",
+        "title": "League of Legends - E-sport hírek"
+    },
+    {
+        "locale": "ro-RO",
+        "title": "League of Legends - Știri despre sporturile electronice"
     }
 ]

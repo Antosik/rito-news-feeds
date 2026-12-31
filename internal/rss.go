@@ -7,8 +7,6 @@ import (
 	"time"
 )
 
-// RSS Docs - http://cyber.harvard.edu/rss/rss.html
-
 const NSDublinCore = "http://purl.org/dc/elements/1.1/"
 
 type RSS struct {

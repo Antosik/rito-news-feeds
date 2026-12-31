@@ -1,16 +1,17 @@
 # Riot Games News
 
-The service generates files that contains the news from official Riot Games website (https://www.riotgames.com/en/news).
+Feeds contain news from the [official Riot Games site](https://www.riotgames.com/en/news).
 
 ## File URL
-The files url looks like
+
 ```
 https://data.rito.news/riotgames/{locale}/news.{extension}
 ```
 
 ### Available locales
 - English (NA) - (`en`)
-- Malaysian - (`ms`)
+- Bahasa Indonesia - (`id`)
+- Bahasa Melayu - (`ms`)
 - Português - (`pt-br`)
 - Čeština - (`cs`)
 - Français - (`fr`)
@@ -29,7 +30,7 @@ https://data.rito.news/riotgames/{locale}/news.{extension}
 - ภาษาไทย - (`th`)
 - 繁體中文 - (`zh-hant`)
 - Türkçe - (`tr`)
-- Tiếng việt - (`vi`)
+- Tiếng Việt - (`vi`)
 
 ### Available extensions
 - RSS (`.rss`)

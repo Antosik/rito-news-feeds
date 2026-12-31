@@ -1,9 +1,9 @@
 # VALORANT News
 
-The service generates files that contains the news from official VALORANT website (https://playvalorant.com/ru-ru/news/).
+Feeds contain news from the [official VALORANT site](https://playvalorant.com/en-us/news/).
 
 ## File URL
-The file url should be formed like
+
 ```
 https://data.rito.news/val/{locale}/news.{extension}
 ```
@@ -11,6 +11,7 @@ https://data.rito.news/val/{locale}/news.{extension}
 ### Available locales
 - English (NA) (`en-us`)
 - English (EUW) (`en-gb`)
+- English (OCE) (`en-au`)
 - Deutsch (`de-de`)
 - Español (EUW) (`es-es`)
 - Français (`fr-fr`)
@@ -19,12 +20,12 @@ https://data.rito.news/val/{locale}/news.{extension}
 - Русский (`ru-ru`)
 - Türkçe (`tr-tr`)
 - Español (LATAM) (`es-mx`)
-- Indonesian (`id-id`)
+- Bahasa Indonesia (`id-id`)
 - 日本語 (`ja-jp`)
 - 한국어 (`ko-kr`)
 - Português (`pt-br`)
 - ภาษาไทย (`th-th`)
-- Tiếng việt (`vi-vn`)
+- Tiếng Việt (`vi-vn`)
 - 繁體中文 (`zh-tw`)
 - العربية (`ar-ae`)
 

@@ -1,9 +1,9 @@
 # Wild Rift News
 
-The service generates files that contains the news from official Wild Rift website (https://wildrift.leagueoflegends.com/en-us/news/).
+Feeds contain news from the [official Wild Rift site](https://wildrift.leagueoflegends.com/en-us/news/).
 
 ## File URL
-The file url should be formed like
+
 ```
 https://data.rito.news/wr/{locale}/news.{extension}
 ```
@@ -18,14 +18,14 @@ https://data.rito.news/wr/{locale}/news.{extension}
 - Polski (`pl-pl`)
 - Русский (`ru-ru`)
 - Türkçe (`tr-tr`)
-- Indonesian (`id-id`)
-- Malaysian (`ms-my`)
+- Bahasa Indonesia (`id-id`)
+- Bahasa Melayu (`ms-my`)
 - Português (`pt-br`)
 - 日本語 (`ja-jp`)
 - 한국어 (`ko-kr`)
 - 繁體中文 (`zh-tw`)
 - ภาษาไทย (`th-th`)
-- Tiếng việt (`vi-vn`)
+- Tiếng Việt (`vi-vn`)
 - Español (latam) (`es-mx`)
 - English (SG) (`en-sg`)
 - العربية (`ar-ae`)

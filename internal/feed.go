@@ -1,8 +1,25 @@
 package internal
 
 import (
+	"os"
+	"slices"
+	"strconv"
+	"strings"
 	"time"
 )
+
+func Categories(groups ...[]string) []string {
+	var categories []string
+	for _, group := range groups {
+		for _, value := range group {
+			value = strings.TrimSpace(value)
+			if value != "" && !slices.Contains(categories, value) {
+				categories = append(categories, value)
+			}
+		}
+	}
+	return categories
+}
 
 type FeedEntry struct {
 	Title      string
@@ -27,10 +44,6 @@ func (entry *FeedEntry) JSONFeed() JSONFeedEntry {
 	return ConvertFeedEntryToJSONFeedEntry(entry)
 }
 
-func (entry *FeedEntry) String() string {
-	return entry.Link
-}
-
 type FeedLinks struct {
 	Self      string
 	Alternate string
@@ -43,6 +56,15 @@ type Feed struct {
 	Language    string
 	TTL         uint8
 	Items       []FeedEntry
+}
+
+func TTLFromEnv() uint8 {
+	ttl, err := strconv.ParseUint(os.Getenv("TTL"), 10, 8)
+	if err != nil {
+		return 15
+	}
+
+	return uint8(ttl)
 }
 
 func (feed *Feed) Atom() Atom {

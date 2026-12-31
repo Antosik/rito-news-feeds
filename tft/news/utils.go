@@ -4,8 +4,6 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"os"
-	"strconv"
 	"strings"
 
 	"github.com/Antosik/rito-news-feeds/internal"
@@ -26,7 +24,7 @@ func tftNewsEntryToFeedEntry(entry tft.NewsEntry) internal.FeedEntry {
 		Title:      entry.Title,
 		Summary:    entry.Description,
 		Authors:    entry.Authors,
-		Categories: entry.Categories,
+		Categories: internal.Categories(entry.Categories, entry.Tags),
 		Link:       entry.URL,
 		Image:      entry.Image,
 		CreatedAt:  entry.Date,
@@ -38,11 +36,6 @@ func createTftNewsFeed(parameters newsParameters, entries []tft.NewsEntry) inter
 	feedEntries := make([]internal.FeedEntry, len(entries))
 	for i, entry := range entries {
 		feedEntries[i] = tftNewsEntryToFeedEntry(entry)
-	}
-
-	ttl, err := strconv.ParseUint(os.Getenv("TTL"), 10, 8)
-	if err != nil {
-		ttl = 15
 	}
 
 	links := internal.FeedLinks{
@@ -57,7 +50,7 @@ func createTftNewsFeed(parameters newsParameters, entries []tft.NewsEntry) inter
 		Description: parameters.Description,
 		Links:       links,
 		Language:    parameters.Locale,
-		TTL:         uint8(ttl),
+		TTL:         internal.TTLFromEnv(),
 		Items:       feedEntries,
 	}
 }
@@ -69,8 +62,4 @@ func getNewsParameters() ([]newsParameters, error) {
 	}
 
 	return data, nil
-}
-
-func getTftNewsEntryKey(item tft.NewsEntry) string {
-	return item.URL
 }

@@ -12,8 +12,6 @@ const (
 	AtomLinksCount = 2
 )
 
-// Atom Docs - https://validator.w3.org/feed/docs/atom.html
-
 type Atom struct {
 	XMLName   string        `xml:"feed"`
 	Xmlns     string        `xml:"xmlns,attr"`
@@ -57,11 +55,6 @@ type AtomEntry struct {
 type AtomAuthor struct {
 	Name string `xml:"name"`
 	URI  string `xml:"uri,omitempty"`
-}
-
-type AtomContent struct {
-	Type  string `xml:"type,attr"`
-	Value string `xml:",cdata"`
 }
 
 type AtomCategory struct {

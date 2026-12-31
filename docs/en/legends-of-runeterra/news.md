@@ -1,9 +1,9 @@
 # Legends of Runeterra News
 
-The service generates files that contains the news from official Legends of Runeterra website (https://playruneterra.com/en-us/news/).
+Feeds contain news from the [official Legends of Runeterra site](https://playruneterra.com/en-us/news/).
 
 ## File URL
-The file url should be formed like
+
 ```
 https://data.rito.news/lor/{locale}/news.{extension}
 ```
@@ -24,7 +24,7 @@ https://data.rito.news/lor/{locale}/news.{extension}
 - English (SG) (`en-sg`)
 - 繁體中文 (`zh-tw`)
 - ภาษาไทย (`th-th`)
-- Tiếng việt (`vi-vn`)
+- Tiếng Việt (`vi-vn`)
 
 ### Available extensions
 - RSS (`.rss`)

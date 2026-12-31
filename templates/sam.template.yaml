@@ -72,6 +72,10 @@ Resources:
                   - s3:GetObject
                   - s3:PutObject
                 Resource: !Sub 'arn:aws:s3:::${BucketName}-${Stage}/*'
+              # GetObject returns 404 for a missing key with ListBucket, otherwise 403.
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub 'arn:aws:s3:::${BucketName}-${Stage}'
         - PolicyName: CFInvalidationAccess
           PolicyDocument:
             Version: '2012-10-17'

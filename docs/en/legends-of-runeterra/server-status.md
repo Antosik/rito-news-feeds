@@ -1,9 +1,9 @@
 # Legends of Runeterra Server status
 
-The service generates files that contains theserver status message from Legends of Runeterra server status page (https://status.riotgames.com/lor).
+Feeds contain updates from the [Legends of Runeterra server status page](https://status.riotgames.com/lor).
 
 ## File URL
-The file url should be formed like
+
 ```
 https://data.rito.news/lor/{locale}/status.{server}.{extension}
 ```

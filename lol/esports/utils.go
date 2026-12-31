@@ -4,8 +4,6 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"os"
-	"strconv"
 
 	"github.com/Antosik/rito-news-feeds/internal"
 	"github.com/Antosik/rito-news/lol"
@@ -24,7 +22,7 @@ func lolEsportsEntryToFeedEntry(entry lol.EsportsEntry) internal.FeedEntry {
 		Title:      entry.Title,
 		Summary:    entry.Description,
 		Authors:    entry.Authors,
-		Categories: entry.Tags,
+		Categories: internal.Categories(entry.Tags),
 		Link:       entry.URL,
 		Image:      entry.Image,
 		CreatedAt:  entry.Date,
@@ -38,11 +36,6 @@ func createLolEsportsFeed(parameters esportsParameters, entries []lol.EsportsEnt
 		feedEntries[i] = lolEsportsEntryToFeedEntry(entry)
 	}
 
-	ttl, err := strconv.ParseUint(os.Getenv("TTL"), 10, 8)
-	if err != nil {
-		ttl = 15
-	}
-
 	links := internal.FeedLinks{
 		Alternate: "https://lolesports.com/news",
 	}
@@ -51,7 +44,7 @@ func createLolEsportsFeed(parameters esportsParameters, entries []lol.EsportsEnt
 		Title:    parameters.Title,
 		Links:    links,
 		Language: parameters.Locale,
-		TTL:      uint8(ttl),
+		TTL:      internal.TTLFromEnv(),
 		Items:    feedEntries,
 	}
 }
@@ -63,8 +56,4 @@ func getEsportsParameters() ([]esportsParameters, error) {
 	}
 
 	return data, nil
-}
-
-func getLolEsportsEntryKey(item lol.EsportsEntry) string {
-	return item.URL
 }

@@ -4,8 +4,6 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"os"
-	"strconv"
 	"strings"
 
 	"github.com/Antosik/rito-news-feeds/internal"
@@ -22,15 +20,11 @@ type newsParameters struct {
 }
 
 func valNewsEntryToFeedEntry(entry val.NewsEntry) internal.FeedEntry {
-	categories := make([]string, 0, len(entry.Categories)+len(entry.Tags))
-	categories = append(categories, entry.Categories...)
-	categories = append(categories, entry.Tags...)
-
 	return internal.FeedEntry{
 		Title:      entry.Title,
 		Summary:    entry.Description,
 		Link:       entry.URL,
-		Categories: categories,
+		Categories: internal.Categories(entry.Categories, entry.Tags),
 		Image:      entry.Image,
 		CreatedAt:  entry.Date,
 		UpdatedAt:  entry.Date,
@@ -43,11 +37,6 @@ func createValNewsFeed(parameters newsParameters, entries []val.NewsEntry) inter
 		feedEntries[i] = valNewsEntryToFeedEntry(entry)
 	}
 
-	ttl, err := strconv.ParseUint(os.Getenv("TTL"), 10, 8)
-	if err != nil {
-		ttl = 15
-	}
-
 	links := internal.FeedLinks{
 		Alternate: fmt.Sprintf("https://playvalorant.com/%s/news/", strings.ToLower(parameters.Locale)),
 	}
@@ -57,7 +46,7 @@ func createValNewsFeed(parameters newsParameters, entries []val.NewsEntry) inter
 		Description: parameters.Description,
 		Links:       links,
 		Language:    parameters.Locale,
-		TTL:         uint8(ttl),
+		TTL:         internal.TTLFromEnv(),
 		Items:       feedEntries,
 	}
 }
@@ -69,8 +58,4 @@ func getNewsParameters() ([]newsParameters, error) {
 	}
 
 	return data, nil
-}
-
-func getValNewsEntryKey(item val.NewsEntry) string {
-	return item.URL
 }

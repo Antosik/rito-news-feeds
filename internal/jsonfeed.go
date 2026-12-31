@@ -1,10 +1,9 @@
 package internal
 
 import (
+	"strings"
 	"time"
 )
-
-// JSON Feed Docs - https://jsonfeed.org/version/1
 
 type JSONFeed struct {
 	Version     string          `json:"version"`
@@ -29,7 +28,7 @@ type JSONFeedAuthor struct {
 type JSONFeedEntry struct {
 	ID          string           `json:"id"`
 	Title       string           `json:"title"`
-	ContentText string           `json:"content_text,omitempty"`
+	ContentText string           `json:"content_text"`
 	Image       string           `json:"image,omitempty"`
 	URL         string           `json:"url"`
 	Author      []JSONFeedAuthor `json:"authors,omitempty"`
@@ -44,10 +43,16 @@ func ConvertFeedEntryToJSONFeedEntry(entry *FeedEntry) JSONFeedEntry {
 		authors[i] = JSONFeedAuthor{Name: author}
 	}
 
+	// JSON Feed requires content_text when there is no content_html.
+	content := entry.Summary
+	if strings.TrimSpace(content) == "" {
+		content = entry.Title
+	}
+
 	return JSONFeedEntry{
 		ID:          entry.Link,
 		Title:       entry.Title,
-		ContentText: entry.Summary,
+		ContentText: content,
 		Image:       entry.Image,
 		URL:         entry.Link,
 		Author:      authors,

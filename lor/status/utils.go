@@ -4,8 +4,6 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"os"
-	"strconv"
 	"strings"
 
 	"github.com/Antosik/rito-news-feeds/internal"
@@ -39,26 +37,26 @@ func lorStatusEntryToFeedEntry(entry lor.StatusEntry) internal.FeedEntry {
 	}
 }
 
-func createLorStatusFeed(regionID string, locale statusLocale, entries []lor.StatusEntry) internal.Feed {
+func createLorStatusFeed(regionID, locale string, titles map[string]string, entries []lor.StatusEntry) internal.Feed {
 	feedEntries := make([]internal.FeedEntry, len(entries))
 	for i, entry := range entries {
 		feedEntries[i] = lorStatusEntryToFeedEntry(entry)
 	}
 
-	ttl, err := strconv.ParseUint(os.Getenv("TTL"), 10, 8)
-	if err != nil {
-		ttl = 15
+	title := titles[locale]
+	if title == "" {
+		title = titles["en_US"]
 	}
 
 	links := internal.FeedLinks{
-		Alternate: fmt.Sprintf("https://status.riotgames.com/lor?region=%s&locale=%s", regionID, locale.Locale),
+		Alternate: fmt.Sprintf("https://status.riotgames.com/lor?region=%s&locale=%s", regionID, locale),
 	}
 
 	return internal.Feed{
-		Title:    locale.Title,
+		Title:    title,
 		Links:    links,
-		Language: strings.ReplaceAll(locale.Locale, "_", "-"),
-		TTL:      uint8(ttl),
+		Language: strings.ReplaceAll(locale, "_", "-"),
+		TTL:      internal.TTLFromEnv(),
 		Items:    feedEntries,
 	}
 }
@@ -72,20 +70,16 @@ func getStatusParameters() ([]statusParameters, error) {
 	return data, nil
 }
 
-func getStatusLocales() (map[string]statusLocale, error) {
+func getStatusLocales() (map[string]string, error) {
 	var data []statusLocale
 	if err := json.Unmarshal(localeFile, &data); err != nil {
-		return nil, fmt.Errorf("can't parse data file: %w", err)
+		return nil, fmt.Errorf("can't parse locales file: %w", err)
 	}
 
-	localeMap := make(map[string]statusLocale, len(data))
+	titles := make(map[string]string, len(data))
 	for _, locale := range data {
-		localeMap[locale.Locale] = locale
+		titles[locale.Locale] = locale.Title
 	}
 
-	return localeMap, nil
-}
-
-func getLorStatusEntryKey(item lor.StatusEntry) string {
-	return item.URL
+	return titles, nil
 }

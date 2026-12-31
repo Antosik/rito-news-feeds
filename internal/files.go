@@ -11,51 +11,45 @@ type FeedFile struct {
 	Buffer   []byte
 }
 
-const filesCount = 3 // atom, rss, jsonfeed, json (will be added lately)
-
-var feedMimeType = map[string]string{
-	"atom":     "application/atom+xml",
-	"rss":      "application/rss+xml",
-	"jsonfeed": "application/feed+json",
+type feedFormat struct {
+	suffix string
+	mime   string
+	encode func(Feed) ([]byte, error)
 }
 
-var feedBufferGenerators = map[string]func(feed Feed) ([]byte, error){
-	"atom":     func(feed Feed) ([]byte, error) { return feed.Atom().XML() },
-	"rss":      func(feed Feed) ([]byte, error) { return feed.RSS().XML() },
-	"jsonfeed": func(feed Feed) ([]byte, error) { return feed.JSONFeed().JSON() },
+func (kind FeedKind) formats() []feedFormat {
+	atom := feedFormat{".atom", "application/atom+xml", func(f Feed) ([]byte, error) { return f.Atom().XML() }}
+	rss := feedFormat{".rss", "application/rss+xml", func(f Feed) ([]byte, error) { return f.RSS().XML() }}
+	jsonFeed := feedFormat{".jsonfeed", "application/feed+json", func(f Feed) ([]byte, error) { return f.JSONFeed().JSON() }}
+
+	// Save job dates before readers can see them in Atom or RSS.
+	if kind == Jobs {
+		return []feedFormat{jsonFeed, atom, rss}
+	}
+
+	return []feedFormat{atom, rss, jsonFeed}
 }
 
-func GenerateFeedFiles(feed Feed, domain string, name string) ([]FeedFile, []error) {
-	var (
-		generatedFiles   = make([]FeedFile, 0, filesCount)
-		generationErrors = make([]error, 0, filesCount)
-		formats          = []string{"atom", "rss", "jsonfeed"}
-	)
-
+func generateFeedFiles(feed Feed, domain, name string, formats []feedFormat) ([]FeedFile, error) {
+	files := make([]FeedFile, 0, len(formats)+1)
 	for _, format := range formats {
-		mime := feedMimeType[format]
-		filename := name + "." + format // "%s.%s"
-
+		filename := name + format.suffix
 		if domain != "" {
 			feed.Links.Self = fmt.Sprintf("https://%s/%s", domain, filename)
 		}
 
-		data, err := feedBufferGenerators[format](feed)
+		data, err := format.encode(feed)
 		if err != nil {
-			generationErrors = append(generationErrors, err)
-		} else {
-			generatedFiles = append(generatedFiles, FeedFile{
-				Name:     filename,
-				MimeType: mime,
-				Buffer:   data,
-			})
+			return nil, fmt.Errorf("%s: %w", filename, err)
 		}
+
+		files = append(files, FeedFile{Name: filename, MimeType: format.mime, Buffer: data})
 	}
 
-	return generatedFiles, generationErrors
+	return files, nil
 }
 
-func GenerateRawFile(entries interface{}, name string) (FeedFile, error) {
+func GenerateRawFile(entries any, name string) (FeedFile, error) {
 	rawjson, err := MarshalJSON(entries)
 	if err != nil {
 		return FeedFile{}, err
@@ -70,8 +64,4 @@ func GenerateRawFile(entries interface{}, name string) (FeedFile, error) {
 
 func FormatFilePath(path string) string {
 	return strings.ReplaceAll(strings.ToLower(path), "_", "-")
-}
-
-func FormatAbstractFilePath(path string) string {
-	return "/" + path + ".*" // "/%s.*"
 }

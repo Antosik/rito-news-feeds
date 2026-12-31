@@ -113,5 +113,15 @@
     "locale": "zh-TW",
     "title": "《聯盟戰棋》| 最新消息 - 《聯盟戰棋》",
     "description": "持續關注《聯盟戰棋》大小事，最新消息不漏接！"
+  },
+  {
+    "locale": "ar-AE",
+    "title": "أخبار Teamfight Tactics",
+    "description": "تابع آخر الأخبار من عالم Teamfight Tactics."
+  },
+  {
+    "locale": "id-ID",
+    "title": "Berita Teamfight Tactics",
+    "description": "Ikuti berita terbaru dari dunia Teamfight Tactics."
   }
 ]
