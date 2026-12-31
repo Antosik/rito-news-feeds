@@ -85,7 +85,7 @@ cdn-update:
 # Lambda builds (also called directly by SAM)
 define build_lambda
 $(call require,ARTIFACTS_DIR)
-GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o "$(ARTIFACTS_DIR)/bootstrap" $(1)
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -tags lambda.norpc -o "$(ARTIFACTS_DIR)/bootstrap" $(1)
 endef
 
 # League of Legends
