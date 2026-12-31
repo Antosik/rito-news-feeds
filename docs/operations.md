@@ -6,9 +6,21 @@ The SAM `TTL` parameter defaults to `10` minutes. It sets both the RSS `<ttl>` h
 
 `make build` and `make local` accept a local `TTL` override. `make deploy-init` and `make deploy` require `STAGE`, a corresponding `<stage>.env` file, and values for `DOMAIN_NAME`, `BUCKET_NAME`, and `DISTRIBUTION_ID`. They omit the local `TTL` override.
 
+## Lambda invocations
+
+Scheduled EventBridge events run normal updates. For manual invocations, pass a JSON object. Empty payloads and `null` are rejected.
+
+- `{}` runs a normal update.
+- `{"force":true}` regenerates all feeds for the invoked function.
+- `{"force":true,"locales":["en-us","de-de"]}` regenerates only the selected locales. For server status, this includes every configured region that supports each locale.
+
+Use the locale codes in the [feed catalog](en/README.md). Filters ignore case and duplicates and treat `_` and `-` as equivalent. Empty filters, unknown locales, and filters without `force: true` are rejected.
+
+Force mode bypasses change detection. Validation and publishing safeguards still apply. If a feed fails, the invocation returns an error after the other feeds finish.
+
 ## Repair a partial publication
 
-The generator uploads Atom, RSS, and JSON Feed before raw JSON. Each S3 object is updated separately. If a publication fails and raw JSON already matches the source, a normal retry can skip the affected feed. Invoke the affected Lambda with `{"force":true,"locales":["en-us"]}`, substituting the affected locale codes. Use the same approach for metadata changes that leave raw JSON unchanged. See [Lambda invocations](../../README.md#lambda-invocations) for the payload rules.
+The generator uploads Atom, RSS, and JSON Feed before raw JSON. Each S3 object is updated separately. If a publication fails and raw JSON already matches the source, a normal retry can skip the affected feed. [Invoke the affected Lambda](#lambda-invocations) with `{"force":true,"locales":["en-us"]}`, substituting the affected locale codes. Use the same approach for metadata changes that leave raw JSON unchanged.
 
 If raw JSON is missing and the source returns no news, esports articles, or jobs, the generator checks for existing Atom, RSS, and JSON Feed files. If any file exists, the generator leaves that feed untouched even with `force`. Retry when the source has entries again or restore the matching raw JSON from a backup. Empty status feeds can still clear resolved incidents.
 
