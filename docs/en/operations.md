@@ -10,6 +10,8 @@ The SAM `TTL` parameter defaults to `10` minutes. It sets both the RSS `<ttl>` h
 
 The generator uploads Atom, RSS, and JSON Feed before raw JSON. Each S3 object is updated separately. If a publication fails and raw JSON already matches the source, a normal retry can skip the affected feed. Invoke the affected Lambda with `{"force":true,"locales":["en-us"]}`, substituting the affected locale codes. Use the same approach for metadata changes that leave raw JSON unchanged. See [Lambda invocations](../../README.md#lambda-invocations) for the payload rules.
 
+If raw JSON is missing and the source returns no news, esports articles, or jobs, the generator checks for existing Atom, RSS, and JSON Feed files. If any file exists, the generator leaves that feed untouched even with `force`. Retry when the source has entries again or restore the matching raw JSON from a backup. Empty status feeds can still clear resolved incidents.
+
 ## Restore Riot Games Jobs history
 
 Jobs upload `.jsonfeed` first so retries can reuse the dates shown in Atom and RSS. If a later upload fails, a job removed from the JSON Feed may reappear on the next run while still present in the old raw JSON. An existing job with no recoverable publication date blocks that feed, even in force mode.

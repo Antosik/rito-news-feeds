@@ -12,14 +12,19 @@ import (
 )
 
 type memoryStore struct {
-	files map[string]FeedFile
-	fail  string
-	puts  []string
+	files    map[string]FeedFile
+	fail     string
+	failRead string
+	puts     []string
 }
 
 var uploadOrder = []string{"feed.atom", "feed.rss", "feed.jsonfeed", "feed.json"}
 
 func (s *memoryStore) DownloadFile(_ context.Context, key string) (FeedFile, error) {
+	if key == s.failRead {
+		return FeedFile{}, context.DeadlineExceeded
+	}
+
 	file, found := s.files[key]
 	if !found {
 		return FeedFile{}, fs.ErrNotExist
@@ -127,6 +132,49 @@ func TestPublishProtectsExistingFeeds(t *testing.T) {
 	}
 }
 
+func TestPublishProtectsPartialFeeds(t *testing.T) {
+	items := []story{{UID: "1", Title: "One", URL: "https://example.com/1", Date: "2026-01-01T00:00:00Z"}}
+	for _, kind := range []FeedKind{Articles, Jobs} {
+		store := &memoryStore{files: make(map[string]FeedFile), fail: "feed.json"}
+		pub := Publisher{Store: store, startedAt: time.Now().UTC()}
+		if err := publishStories(t, pub, items, kind); !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("kind %d: expected raw upload failure, got %v", kind, err)
+		}
+
+		// Even a single surviving format may already have readers.
+		for _, key := range []string{"feed.atom", "feed.rss", "feed.jsonfeed"} {
+			file, ok := store.files[key]
+			if !ok {
+				t.Fatalf("kind %d: missing %s after partial upload", kind, key)
+			}
+			for _, force := range []bool{false, true} {
+				partial := &memoryStore{files: map[string]FeedFile{key: file}}
+				pub.Store, pub.Force = partial, force
+				err := publishStories(t, pub, nil, kind)
+				if err == nil || !strings.Contains(err.Error(), key) || len(partial.puts) != 0 {
+					t.Errorf("kind %d, %s, force=%t: got %v, PUTs %v", kind, key, force, err, partial.puts)
+				}
+			}
+		}
+	}
+}
+
+func TestPublishFirstEmptyFeed(t *testing.T) {
+	for _, kind := range []FeedKind{Articles, Jobs} {
+		store := &memoryStore{files: make(map[string]FeedFile), failRead: "feed.rss"}
+		pub := Publisher{Store: store, startedAt: time.Now().UTC()}
+		err := publishStories(t, pub, nil, kind)
+		if !errors.Is(err, context.DeadlineExceeded) || len(store.puts) != 0 {
+			t.Fatalf("kind %d: expected read failure and no PUTs, got %v, %v", kind, err, store.puts)
+		}
+
+		store.failRead = ""
+		if err := publishStories(t, pub, nil, kind); err != nil || len(store.puts) != 4 {
+			t.Fatalf("kind %d: first publication: %v, PUTs %v", kind, err, store.puts)
+		}
+	}
+}
+
 func TestPublishRejectsInvalidPreviousStatus(t *testing.T) {
 	for _, data := range []string{"null", "[{}]", "{"} {
 		store := &memoryStore{files: map[string]FeedFile{"feed.json": {Buffer: []byte(data)}}}
@@ -140,15 +188,15 @@ func TestPublishRejectsInvalidPreviousStatus(t *testing.T) {
 func TestPublishAllowsEmptyStatus(t *testing.T) {
 	const old = `[{"uid":"1","url":"https://example.com/1","title":"A","date":"2026-01-01T00:00:00Z"}]`
 
-	for _, previous := range []string{"", old} {
-		store := &memoryStore{files: make(map[string]FeedFile)}
-		if previous != "" {
-			store.files["feed.json"] = FeedFile{Buffer: []byte(previous)}
-		}
-
+	for _, files := range []map[string]FeedFile{
+		{},
+		{"feed.json": {Buffer: []byte(old)}},
+		{"feed.atom": {Buffer: []byte("<feed><entry/></feed>")}},
+	} {
+		store := &memoryStore{files: files}
 		err := publishStories(t, Publisher{Store: store}, nil, Status)
 		if err != nil || !slices.Equal(store.puts, uploadOrder) || string(store.files["feed.json"].Buffer) != "[]\n" {
-			t.Errorf("empty status after %q: %v, PUTs %v", previous, err, store.puts)
+			t.Errorf("empty status: %v, PUTs %v", err, store.puts)
 		}
 	}
 }

@@ -96,6 +96,22 @@ func normalizeRecord(item map[string]any, kind FeedKind) error {
 	return nil
 }
 
+// A failed first publication can leave any of the public formats without raw JSON.
+func ensureUnpublished(ctx context.Context, store Store, path string, formats []feedFormat) error {
+	for _, format := range formats {
+		key := path + format.suffix
+		_, err := store.DownloadFile(ctx, key)
+		if err == nil {
+			return fmt.Errorf("refusing to empty %s: %s exists without raw JSON", path, key)
+		}
+		if !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("download %s: %w", key, err)
+		}
+	}
+
+	return nil
+}
+
 func Publish[T any](ctx context.Context, pub Publisher, path string, entries []T, kind FeedKind, build func() Feed) error {
 	if entries == nil {
 		entries = []T{}
@@ -135,14 +151,22 @@ func Publish[T any](ctx context.Context, pub Publisher, path string, entries []T
 		return nil
 	}
 
+	formats := kind.formats()
+	emptyWithoutRaw := len(entries) == 0 && old.counts == nil
+	if kind != Status && emptyWithoutRaw {
+		if err := ensureUnpublished(ctx, pub.Store, path, formats); err != nil {
+			return err
+		}
+	}
+
 	feed := build()
-	if kind == Jobs {
+	if kind == Jobs && !emptyWithoutRaw {
 		if err := setJobDates(ctx, pub.Store, path, &feed, old.jobURLs, pub.startedAt); err != nil {
 			return err
 		}
 	}
 
-	files, err := generateFeedFiles(feed, pub.Domain, path, kind.formats())
+	files, err := generateFeedFiles(feed, pub.Domain, path, formats)
 	if err != nil {
 		return fmt.Errorf("generate %s: %w", path, err)
 	}
